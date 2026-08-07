@@ -1,0 +1,134 @@
+.bus-card {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.bus-card:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.bus-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.bus-operator h3 {
+  font-size: 17px;
+}
+
+.bus-type {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.bus-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rating-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--success);
+  color: #fff;
+  font-size: 13px;
+}
+
+.reviews {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.bus-journey {
+  margin: 20px 0;
+}
+
+.timings {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.timing {
+  display: flex;
+  flex-direction: column;
+}
+
+.timing .time {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.timing .city {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.journey-duration {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.amenities-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.amenity-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.bus-pricing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.price-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.price-container .price {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.seats-available {
+  font-size: 13px;
+  color: var(--warning);
+}
+
+.view-seats-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--primary-color);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -1,0 +1,53 @@
+@import '../../Styles/seat-map.css';
+
+.coach-selection {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.coaches-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.coach-card {
+  min-width: 140px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.coach-card.selected {
+  border-color: var(--primary-color);
+  background: rgba(226, 55, 68, 0.05);
+}
+
+.coach-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.coach-type {
+  font-weight: 600;
+}
+
+.seats-available {
+  font-size: 13px;
+  color: var(--success);
+}
+
+.coach-layout-preview {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.seat-selection h4 {
+  margin-bottom: 12px;
+}

@@ -1,0 +1,118 @@
+.train-card {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.train-card:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.train-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.train-name {
+  font-size: 17px;
+}
+
+.train-number {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.train-timings {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.timing {
+  display: flex;
+  flex-direction: column;
+}
+
+.timing .time {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.timing .station {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.journey-duration {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.train-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.train-class {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 120px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.train-class.selected {
+  border-color: var(--primary-color);
+  background: rgba(226, 55, 68, 0.05);
+}
+
+.class-name {
+  font-weight: 600;
+}
+
+.class-availability {
+  font-size: 13px;
+  color: var(--success);
+}
+
+.class-price {
+  font-weight: 700;
+}
+
+.train-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.view-seats-btn,
+.train-route-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.book-now-btn {
+  margin-top: 6px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--primary-color);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}

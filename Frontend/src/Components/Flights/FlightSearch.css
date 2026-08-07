@@ -1,0 +1,35 @@
+@import '../../Styles/search-layout.css';
+
+.flight-search {
+  background: var(--surface-alt);
+  min-height: 100vh;
+}
+
+.trip-type {
+  display: flex;
+  gap: 8px;
+  max-width: 1200px;
+  margin: 0 auto 16px;
+}
+
+.trip-type button {
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.trip-type button.active {
+  border-color: var(--primary-color);
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.form-group.passengers,
+.form-group.class {
+  justify-content: space-between;
+  text-transform: capitalize;
+  cursor: pointer;
+}

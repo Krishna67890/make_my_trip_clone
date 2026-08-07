@@ -1,6 +1,6 @@
 // CoachSelection.jsx
 import React, { useState } from 'react';
-import { User, Chair } from 'lucide-react';
+import { User, Armchair } from 'lucide-react';
 import './CoachSelection.css';
 
 const CoachSelection = ({ train, classType, onSeatSelect }) => {
@@ -72,7 +72,7 @@ const CoachSelection = ({ train, classType, onSeatSelect }) => {
             <div className="coach-info">
               <span className="coach-type">{coach.type}</span>
               <div className="coach-layout-preview">
-                <Chair size={16} />
+                <Armchair size={16} />
                 <span>2x3 layout</span>
               </div>
             </div>

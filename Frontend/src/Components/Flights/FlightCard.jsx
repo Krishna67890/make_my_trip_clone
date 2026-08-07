@@ -13,8 +13,8 @@ const FlightCard = ({ flight }) => {
     });
   };
 
-  const formatDuration = (duration) => {
-    return duration;
+  const formatDuration = (minutes) => {
+    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
   };
 
   return (

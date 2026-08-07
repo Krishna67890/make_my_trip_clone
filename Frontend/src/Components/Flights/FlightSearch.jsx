@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Search, Plane, Calendar, Users, ChevronDown, MapPin } from 'lucide-react';
-import { flightsData } from '../../data/mockData/flightsData';
+import { flightsData } from '../../Data/MockData/flightsData';
 import FlightCard from './FlightCard';
 import FlightFilters from './FlightFilters';
 import './FlightSearch.css';
@@ -40,7 +40,7 @@ const FlightSearch = () => {
     .sort((a, b) => {
       switch (sortBy) {
         case 'price': return a.price - b.price;
-        case 'duration': return a.duration.localeCompare(b.duration);
+        case 'duration': return a.duration - b.duration;
         case 'departure': return new Date(a.departure) - new Date(b.departure);
         default: return 0;
       }

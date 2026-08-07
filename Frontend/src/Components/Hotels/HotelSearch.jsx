@@ -1,7 +1,7 @@
 // HotelSearch.jsx
 import React, { useState } from 'react';
 import { Search, MapPin, Calendar, Users, Star, Filter } from 'lucide-react';
-import { hotelsData } from '../../data/mockData/hotelsData';
+import { hotelsData } from '../../Data/MockData/HotelsData';
 import HotelCard from './HotelCard';
 import HotelFilters from './HotelFilters';
 import './HotelSearch.css';

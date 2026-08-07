@@ -1,6 +1,6 @@
 // src/contexts/UserContext.jsx
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
-import useLocalStorage from '/src/hooks/useLocalStorage.js';
+import useLocalStorage from '../Hooks/UseLocalStorage.js';
 
 // Create a mock API since we don't have the actual mockAPI.js
 const mockAPI = {

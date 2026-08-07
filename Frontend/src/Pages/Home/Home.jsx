@@ -36,14 +36,14 @@ import HeroSection from './HeroSection';
 import FeaturedDestinations from './FeaturedDestinations';
 import TrendingOffers from './TrendingOffers';
 import Testimonials from './Testimonials';
-import SearchWidget from '../../Components/Common/SearchWidget/SearchWidget';
+import SearchWidget from '../../Components/Common/Searchwidget/SearchWidget';
 import QuickBook from '../../Components/Common/QuickBook/QuickBook';
 import PromoBanner from '../../Components/Common/PromoBanner/PromoBanner';
 import DestinationInspiration from "../../Components/Common/DestinationInspiration/DestinationInspiration";
 import AppDownload from "../../Components/Common/AppDownload/AppDownload";
 import { useSearch } from '../../Context/SearchContext.jsx';
 import { useUser } from "../../Context/UserContext.jsx";
-import { getFeaturedDestinations, getTrendingOffers } from '../../Data/MockData/DestinationsData';
+import { getFeaturedDestinations, getTrendingOffers } from '../../Data/MockData/destinationsData';
 import '../../Styles/Pages/Home.css';
 
 const Home = () => {

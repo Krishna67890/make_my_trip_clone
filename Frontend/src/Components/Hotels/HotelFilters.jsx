@@ -1,6 +1,6 @@
 // HotelFilters.jsx
 import React from 'react';
-import { amenities, hotelChains } from '../../data/constants/amenities';
+import { amenities, hotelChains } from '../../Data/Constants/amenities';
 import './HotelFilters.css';
 
 const HotelFilters = ({ filters, onFiltersChange }) => {

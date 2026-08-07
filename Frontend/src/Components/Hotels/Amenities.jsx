@@ -1,6 +1,6 @@
 // Amenities.jsx
 import React from 'react';
-import { Wifi, Car, Coffee, Dumbbell, Waves, Tv, Coffee, Shower } from 'lucide-react';
+import { Wifi, Car, Coffee, Dumbbell, Waves, Tv, ShowerHead } from 'lucide-react';
 import './Amenities.css';
 
 const Amenities = ({ amenities, detailed = false }) => {
@@ -11,7 +11,7 @@ const Amenities = ({ amenities, detailed = false }) => {
     'Gym': <Dumbbell size={18} />,
     'TV': <Tv size={18} />,
     'Breakfast': <Coffee size={18} />,
-    'Hot Shower': <Shower size={18} />
+    'Hot ShowerHead': <ShowerHead size={18} />
   };
 
   if (detailed) {

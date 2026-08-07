@@ -1,0 +1,6 @@
+@import '../../Styles/search-layout.css';
+
+.train-search {
+  background: var(--surface-alt);
+  min-height: 100vh;
+}

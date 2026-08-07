@@ -1,0 +1,168 @@
+.flight-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.flight-card:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.flight-main {
+  display: grid;
+  grid-template-columns: 200px 1fr auto;
+  gap: 20px;
+  align-items: center;
+  padding: 20px;
+  cursor: pointer;
+}
+
+.airline-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.airline-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  color: var(--secondary-color);
+}
+
+.airline-details h4 {
+  font-size: 15px;
+}
+
+.airline-details p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #f5a623;
+}
+
+.flight-schedule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.time-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.time-section .time {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.time-section .city {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.duration-section {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.duration-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.duration-line .line {
+  flex: 1;
+  height: 1px;
+  min-width: 40px;
+  background: var(--border);
+}
+
+.flight-price {
+  text-align: right;
+}
+
+.flight-price .price {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.details-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.select-btn,
+.book-now-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--primary-color);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.details-btn {
+  border: none;
+  background: none;
+  color: var(--secondary-color);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.flight-details {
+  padding: 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.details-section h5 {
+  margin-bottom: 10px;
+}
+
+.detail-row,
+.fare-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.fare-item.total {
+  border-top: 1px solid var(--border);
+  margin-top: 6px;
+  padding-top: 10px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+@media (max-width: 768px) {
+  .flight-main {
+    grid-template-columns: 1fr;
+  }
+
+  .flight-price {
+    text-align: left;
+  }
+}

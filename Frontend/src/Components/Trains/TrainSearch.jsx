@@ -1,7 +1,7 @@
 // TrainSearch.jsx
 import React, { useState } from 'react';
 import { Search, MapPin, Calendar, Users, Filter } from 'lucide-react';
-import { trainsData } from '../../data/mockData/trainsData';
+import { trainsData } from '../../Data/MockData/TrainsData';
 import TrainCard from './TrainCard';
 import TrainFilters from './TrainFilters';
 import './TrainSearch.css';

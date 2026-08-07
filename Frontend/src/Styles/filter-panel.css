@@ -1,0 +1,110 @@
+.flight-filters,
+.hotel-filters,
+.train-filters,
+.bus-filters {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.filter-section {
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.filter-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.filter-section h4 {
+  margin-bottom: 12px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.amenities-filters,
+.chain-filters,
+.rating-filters,
+.time-filters,
+.train-type-filters,
+.bus-type-filters,
+.operator-filters,
+.availability-filters,
+.price-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.filter-checkbox,
+.filter-radio,
+.amenity-filter,
+.chain-filter,
+.rating-filter,
+.time-filter,
+.train-type-filter,
+.bus-type-filter,
+.operator-filter,
+.availability-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.filter-checkbox input,
+.filter-radio input,
+.amenity-filter input,
+.chain-filter input,
+.rating-filter input,
+.time-filter input,
+.train-type-filter input,
+.bus-type-filter input,
+.operator-filter input,
+.availability-filter input {
+  accent-color: var(--primary-color);
+  cursor: pointer;
+}
+
+.price-slider {
+  width: 100%;
+  accent-color: var(--primary-color);
+}
+
+.price-values {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.rating-stars {
+  display: flex;
+  color: #f5a623;
+}
+
+.rating-text {
+  color: var(--text-muted);
+}
+
+.reset-filters {
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.reset-filters:hover {
+  background: var(--surface-alt);
+}

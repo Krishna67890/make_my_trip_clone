@@ -1,8 +1,8 @@
 // src/pages/Destinations/CityGuide.jsx
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { citiesData } from '../../data/mockData/citiesData';
-import Loader from '../../Components/common/UI/Loader';
+import { citiesData } from '../../Data/MockData/CitiesData';
+import Loader from '../../Components/Common/UI/Loader';
 import '../../Styles/Pages/Destinations/CityGuide.css';
 
 const CityGuide = () => {

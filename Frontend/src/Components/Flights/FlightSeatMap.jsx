@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Chair, X, Check } from 'lucide-react';
+import { Armchair, X, Check } from 'lucide-react';
 import './FlightSeatMap.css';
 
 const FlightSeatMap = ({ aircraftType = 'A320', onSeatSelect }) => {
@@ -75,7 +75,7 @@ const FlightSeatMap = ({ aircraftType = 'A320', onSeatSelect }) => {
         {!available && <X size={12} />}
         {available && !isSelected && (
           <>
-            <Chair size={16} />
+            <Armchair size={16} />
             <span className="seat-number">{String.fromCharCode(64 + column)}</span>
           </>
         )}

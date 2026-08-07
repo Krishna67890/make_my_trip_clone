@@ -1,7 +1,7 @@
 // BusSearch.jsx
 import React, { useState } from 'react';
 import { Search, MapPin, Calendar, Users, Filter } from 'lucide-react';
-import { busesData } from '../../data/mockData/busesData';
+import { busesData } from '../../Data/MockData/BusesData';
 import BusCard from './BusCard';
 import BusFilters from './BusFilters';
 import './BusSearch.css';
