@@ -1,0 +1,197 @@
+/* SearchBar.css — the search strip under the navbar inside .layout-header.
+
+   Every rule is scoped under .search-bar on purpose: .search-form,
+   .search-field and .search-btn are also defined by App.css,
+   Styles/search-layout.css and several booking pages. Scoping keeps this
+   header out of their way and wins inside the header regardless of the order
+   Vite happens to bundle the stylesheets in.
+
+   The strip also owns a stacking position, so an open date popup is painted
+   above the navbar instead of under it. */
+
+.search-bar {
+  position: relative;
+  z-index: 2;
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 1rem 0;
+}
+
+.search-bar .search-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* One row on a wide window, wrapping to as many rows as a narrow one needs.
+   auto-fit + minmax means no field is squeezed below a usable width and the
+   row never overflows the viewport. */
+.search-bar .search-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.search-bar .search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 0.9rem;
+  background: var(--surface-alt, #f7f8fa);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm, 8px);
+  color: var(--gray-700);
+  cursor: pointer;
+  transition: var(--transition-fast, all 0.2s ease);
+}
+
+.search-bar .search-field:hover {
+  border-color: var(--primary-light);
+}
+
+.search-bar .search-field:focus-within {
+  border-color: var(--primary);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(0, 140, 255, 0.15);
+}
+
+.search-bar .search-field > svg {
+  flex: 0 0 auto;
+  color: var(--primary);
+}
+
+/* min-width: 0 lets the input shrink inside its grid cell; the default
+   min-width: auto is what pushes the last fields past the window edge. */
+.search-bar .search-field input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--gray-900);
+}
+
+.search-bar .search-field input::placeholder {
+  color: var(--gray-400);
+}
+
+/* Date inputs render at their own intrinsic size in WebKit and clip their
+   text otherwise; the explicit block sizing keeps them level with the rest. */
+.search-bar .search-field input[type='date'] {
+  display: block;
+  min-height: 24px;
+  line-height: 1.3;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-bar .search-field input[type='date']::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.search-bar .search-field input[type='date']::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+.search-bar .passengers-field {
+  justify-content: space-between;
+  white-space: nowrap;
+}
+
+.search-bar .passengers-field span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.95rem;
+}
+
+.search-bar .search-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  padding: 0 1.25rem;
+  border: none;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--grad-primary, #008cff);
+  color: var(--white);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition-fast, all 0.2s ease);
+}
+
+.search-bar .search-btn:hover {
+  filter: brightness(1.08);
+  box-shadow: var(--shadow-md);
+}
+
+.search-bar .search-btn:active {
+  transform: translateY(1px);
+}
+
+.search-bar .search-btn:focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 2px;
+}
+
+/* Once the fields have wrapped the button spans the full row, so it never
+   ends up alone in a narrow last column. */
+@media (max-width: 900px) {
+  .search-bar .search-btn {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .search-bar {
+    padding: 0.75rem 0;
+  }
+
+  .search-bar .search-container {
+    padding: 0 1rem;
+  }
+
+  .search-bar .search-form {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .search-bar .search-field,
+  .search-bar .search-btn {
+    min-height: 48px;
+  }
+}
+
+/* A short window (a split screen, a laptop in landscape) must keep room for
+   the page below the header — the strip gives back its air rather than
+   scrolling, because overflow here would clip an open date popup. */
+@media (max-height: 560px) {
+  .search-bar {
+    padding: 0.5rem 0;
+  }
+
+  .search-bar .search-field,
+  .search-bar .search-btn {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-bar .search-field,
+  .search-bar .search-btn {
+    transition: none;
+  }
+}
