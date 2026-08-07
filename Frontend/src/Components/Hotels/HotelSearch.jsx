@@ -1,7 +1,8 @@
 // HotelSearch.jsx
 import React, { useState } from 'react';
 import { Search, MapPin, Calendar, Users, Star, Filter } from 'lucide-react';
-import { hotelsData } from '../../Data/MockData/HotelsData';
+import { hotels } from '../../Api/inventory.js';
+import { useApi } from '../../Hooks/useApi.js';
 import HotelCard from './HotelCard';
 import HotelFilters from './HotelFilters';
 import './HotelSearch.css';
@@ -24,17 +25,22 @@ const HotelSearch = () => {
 
   const [sortBy, setSortBy] = useState('recommended');
   const [showFilters, setShowFilters] = useState(false);
+  const [query, setQuery] = useState({});
 
-  const filteredHotels = hotelsData
+  const { data: results, loading, error } = useApi(() => hotels.search(query), [query]);
+
+  const handleSearch = () => {
+    setQuery({ location: searchParams.location });
+  };
+
+  const filteredHotels = (results ?? [])
     .filter(hotel => {
-      const matchesLocation = searchParams.location ? 
-        hotel.location.toLowerCase().includes(searchParams.location.toLowerCase()) : true;
       const matchesPrice = hotel.price >= filters.priceRange[0] && hotel.price <= filters.priceRange[1];
       const matchesRating = hotel.rating >= filters.rating;
       const matchesAmenities = filters.amenities.length === 0 || 
         filters.amenities.every(amenity => hotel.amenities.includes(amenity));
       
-      return matchesLocation && matchesPrice && matchesRating && matchesAmenities;
+      return matchesPrice && matchesRating && matchesAmenities;
     })
     .sort((a, b) => {
       switch (sortBy) {
@@ -85,7 +91,7 @@ const HotelSearch = () => {
             <span>{searchParams.guests} Guests, {searchParams.rooms} Room</span>
           </div>
 
-          <button className="search-btn">
+          <button className="search-btn" onClick={handleSearch}>
             <Search size={20} />
             Search
           </button>
@@ -99,7 +105,11 @@ const HotelSearch = () => {
 
         <div className="results-main">
           <div className="results-header">
-            <h3>{filteredHotels.length} Hotels Found</h3>
+            <h3>
+              {loading && "Searching hotels…"}
+              {error && `Could not load hotels: ${error}`}
+              {!loading && !error && `${filteredHotels.length} Hotels Found`}
+            </h3>
             <div className="results-controls">
               <button 
                 className="filter-toggle"
@@ -122,7 +132,7 @@ const HotelSearch = () => {
 
           <div className="hotels-list">
             {filteredHotels.map(hotel => (
-              <HotelCard key={hotel.id} hotel={hotel} />
+              <HotelCard key={hotel.code} hotel={hotel} />
             ))}
           </div>
         </div>

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import { Outlet } from 'react-router-dom';
 import Navbar from '../Header/Navbar';
 import SearchBar from '../Header/SearchBar';
 import Footer from '../Footer/Footer';
 import QuickLinks from '../Footer/QuickLinks';
 import './Layout.css';
 
-const MainLayout = ({ children, hideSearch = false }) => {
+const MainLayout = ({ hideSearch = false }) => {
   const [activeTab, setActiveTab] = useState('flights');
 
   return (
@@ -16,7 +17,7 @@ const MainLayout = ({ children, hideSearch = false }) => {
       </header>
 
       <main className="layout-main">
-        {children}
+        <Outlet />
       </main>
 
       <QuickLinks />

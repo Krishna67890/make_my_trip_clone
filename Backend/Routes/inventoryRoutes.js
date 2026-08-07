@@ -2,7 +2,7 @@ import { Router } from 'express';
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const startsWith = (value) => new RegExp(`^${escapeRegex(value)}`, 'i');
+const contains = (value) => new RegExp(escapeRegex(value), 'i');
 
 export const inventoryRoutes = (Model, textFields = []) => {
   const router = Router();
@@ -11,7 +11,7 @@ export const inventoryRoutes = (Model, textFields = []) => {
     const filter = {};
 
     for (const field of textFields) {
-      if (req.query[field]) filter[field] = startsWith(req.query[field]);
+      if (req.query[field]) filter[field] = contains(req.query[field]);
     }
 
     const { minPrice, maxPrice, minRating, priceField = 'price' } = req.query;

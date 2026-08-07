@@ -1,13 +1,46 @@
 // BusResults.jsx
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSearch } from '../../Context/SearchContext';
+import { useUser } from '../../Context/UserContext.jsx';
+import { createBooking } from '../../Api/bookings.js';
+import { buses as busesApi } from '../../Api/inventory.js';
 import './BusResults.css';
 
-const BusResults = ({ searchParams }) => {
+const DEFAULT_SEARCH = {
+  origin: 'Anywhere',
+  destination: 'Anywhere',
+  departureDate: 'any date',
+  passengers: 1,
+};
+
+const toView = (bus) => ({
+  id: bus.code,
+  operator: bus.operator,
+  operatorCode: bus.busNumber.split(' ')[0],
+  busNumber: bus.busNumber,
+  busType: bus.type,
+  departure: { station: bus.fromStation, time: bus.departureTime, city: bus.from },
+  arrival: { station: bus.toStation, time: bus.arrivalTime, city: bus.to },
+  duration: `${Math.floor(bus.duration / 60)}h ${bus.duration % 60}m`,
+  price: bus.fare,
+  amenities: bus.amenities,
+  seats: bus.totalSeats,
+  availableSeats: bus.availableSeats,
+  operatorRating: bus.rating,
+  cancellation: bus.cancellation,
+});
+
+const BusResults = () => {
+  const { searchData } = useSearch();
+  const { user, isAuthenticated } = useUser();
+  const searchParams = searchData ?? DEFAULT_SEARCH;
+  const navigate = useNavigate();
   const [buses, setBuses] = useState([]);
   const [filteredBuses, setFilteredBuses] = useState([]);
   const [sortBy, setSortBy] = useState('departure');
   const [filters, setFilters] = useState({
-    priceRange: [0, 300],
+    priceRange: [0, 2000],
     operators: [],
     amenities: [],
     departureTime: { min: 0, max: 24 },
@@ -17,144 +50,19 @@ const BusResults = ({ searchParams }) => {
   const [selectedBus, setSelectedBus] = useState(null);
   const [expandedBus, setExpandedBus] = useState(null);
 
-  // Mock data fetch
-  useEffect(() => {
-    const mockBuses = [
-      {
-        id: 1,
-        operator: 'Greyhound',
-        operatorCode: 'GH',
-        busType: 'Standard',
-        departure: { 
-          station: 'New York Port Authority', 
-          time: '08:30 AM', 
-          date: '2023-06-15',
-          city: 'New York, NY'
-        },
-        arrival: { 
-          station: 'Boston South Station', 
-          time: '01:45 PM', 
-          date: '2023-06-15',
-          city: 'Boston, MA'
-        },
-        duration: '5h 15m',
-        price: 35,
-        amenities: ['Wi-Fi', 'Power Outlets', 'Restroom', 'Air Conditioning'],
-        seats: 45,
-        availableSeats: 12,
-        operatorRating: 4.2,
-        cancellation: 'Flexible',
-        busNumber: 'GH 2345'
-      },
-      {
-        id: 2,
-        operator: 'Megabus',
-        operatorCode: 'MB',
-        busType: 'Double Decker',
-        departure: { 
-          station: 'New York 34th St', 
-          time: '09:15 AM', 
-          date: '2023-06-15',
-          city: 'New York, NY'
-        },
-        arrival: { 
-          station: 'Boston South Station', 
-          time: '02:30 PM', 
-          date: '2023-06-15',
-          city: 'Boston, MA'
-        },
-        duration: '5h 15m',
-        price: 28,
-        amenities: ['Wi-Fi', 'Power Outlets', 'Restroom', 'Air Conditioning', 'Extra Legroom'],
-        seats: 78,
-        availableSeats: 5,
-        operatorRating: 4.5,
-        cancellation: 'Standard',
-        busNumber: 'MB 6789'
-      },
-      {
-        id: 3,
-        operator: 'Peter Pan',
-        operatorCode: 'PP',
-        busType: 'Luxury',
-        departure: { 
-          station: 'New York GW Bridge Station', 
-          time: '10:00 AM', 
-          date: '2023-06-15',
-          city: 'New York, NY'
-        },
-        arrival: { 
-          station: 'Boston Logan Airport', 
-          time: '03:15 PM', 
-          date: '2023-06-15',
-          city: 'Boston, MA'
-        },
-        duration: '5h 15m',
-        price: 42,
-        amenities: ['Wi-Fi', 'Power Outlets', 'Restroom', 'Air Conditioning', 'Reclining Seats', 'Entertainment'],
-        seats: 36,
-        availableSeats: 20,
-        operatorRating: 4.7,
-        cancellation: 'Free Cancellation',
-        busNumber: 'PP 1234'
-      },
-      {
-        id: 4,
-        operator: 'BoltBus',
-        operatorCode: 'BB',
-        busType: 'Express',
-        departure: { 
-          station: 'New York Chinatown', 
-          time: '07:45 AM', 
-          date: '2023-06-15',
-          city: 'New York, NY'
-        },
-        arrival: { 
-          station: 'Boston Downtown', 
-          time: '12:30 PM', 
-          date: '2023-06-15',
-          city: 'Boston, MA'
-        },
-        duration: '4h 45m',
-        price: 31,
-        amenities: ['Wi-Fi', 'Power Outlets', 'Restroom'],
-        seats: 52,
-        availableSeats: 8,
-        operatorRating: 4.3,
-        cancellation: 'Standard',
-        busNumber: 'BB 5567'
-      },
-      {
-        id: 5,
-        operator: 'Trailways',
-        operatorCode: 'TW',
-        busType: 'Standard',
-        departure: { 
-          station: 'New York Penn Station', 
-          time: '11:30 AM', 
-          date: '2023-06-15',
-          city: 'New York, NY'
-        },
-        arrival: { 
-          station: 'Boston Back Bay', 
-          time: '05:15 PM', 
-          date: '2023-06-15',
-          city: 'Boston, MA'
-        },
-        duration: '5h 45m',
-        price: 25,
-        amenities: ['Restroom', 'Air Conditioning'],
-        seats: 50,
-        availableSeats: 35,
-        operatorRating: 3.9,
-        cancellation: 'Non-refundable',
-        busNumber: 'TW 8890'
-      }
-    ];
+  const [error, setError] = useState(null);
 
-    setBuses(mockBuses);
-    setFilteredBuses(mockBuses);
-    setLoading(false);
+  useEffect(() => {
+    setLoading(true);
+    busesApi
+      .search({})
+      .then((items) => {
+        const views = items.map(toView);
+        setBuses(views);
+        setFilteredBuses(views);
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, [searchParams]);
 
   // Apply filters and sorting
@@ -256,9 +164,22 @@ const BusResults = ({ searchParams }) => {
     setExpandedBus(expandedBus === busId ? null : busId);
   };
 
-  const handleBookBus = (bus) => {
-    alert(`Booking bus: ${bus.operator} ${bus.busNumber}`);
-    // In a real app, this would navigate to the booking page
+  const handleBookBus = async (bus) => {
+    if (!isAuthenticated) return navigate('/auth/login');
+
+    try {
+      await createBooking({
+        type: 'bus',
+        itemCode: bus.id,
+        itemSummary: `${bus.operator} ${bus.busNumber} ${bus.departure.city}-${bus.arrival.city}`,
+        travelDate: new Date().toISOString().slice(0, 10),
+        totalAmount: bus.price,
+        passengers: [{ name: user.name }],
+      });
+      navigate('/my-trips/upcoming');
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   const renderStars = (rating) => {
@@ -288,6 +209,10 @@ const BusResults = ({ searchParams }) => {
     if (percentage < 30) return 'seats-medium';
     return 'seats-high';
   };
+
+  if (error) {
+    return <div className="error">Could not load buses: {error}</div>;
+  }
 
   if (loading) {
     return <div className="loading">Searching for buses...</div>;
@@ -351,8 +276,8 @@ const BusResults = ({ searchParams }) => {
                 onChange={(e) => handlePriceRangeChange(filters.priceRange[0], parseInt(e.target.value))}
               />
               <div className="price-labels">
-                <span>${filters.priceRange[0]}</span>
-                <span>${filters.priceRange[1]}</span>
+                <span>₹{filters.priceRange[0]}</span>
+                <span>₹{filters.priceRange[1]}</span>
               </div>
             </div>
           </div>
@@ -471,7 +396,7 @@ const BusResults = ({ searchParams }) => {
                   </div>
 
                   <div className="bus-price">
-                    <div className="price">${bus.price}</div>
+                    <div className="price">₹{bus.price}</div>
                     <div className={`seats ${getSeatAvailabilityClass(bus.availableSeats, bus.seats)}`}>
                       {bus.availableSeats} seats left
                     </div>
@@ -538,7 +463,7 @@ const BusResults = ({ searchParams }) => {
         <div className="selected-bus-footer">
           <div className="selected-details">
             <div className="selected-summary">
-              {selectedBus.operator} · {selectedBus.departure.time} - {selectedBus.arrival.time} · ${selectedBus.price}
+              {selectedBus.operator} · {selectedBus.departure.time} - {selectedBus.arrival.time} · ₹{selectedBus.price}
             </div>
             <button 
               className="book-btn"

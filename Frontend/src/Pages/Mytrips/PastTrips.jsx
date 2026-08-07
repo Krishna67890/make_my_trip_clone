@@ -1,104 +1,41 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { listBookings } from '../../Api/bookings.js';
+import { tripImage } from '../../Data/tripImages.js';
 import { useInView } from 'react-intersection-observer';
 import './PastTrips.css';
 
-// Mock data for past trips
-const mockTrips = [
-  {
-    id: 1,
-    destination: 'Paris, France',
-    date: '2023-05-15',
-    duration: 7,
-    image: 'https://images.unsplash.com/photo-1502602898536-47ad22581b52',
-    rating: 4.8,
-    highlights: ['Eiffel Tower', 'Louvre Museum', 'Seine River Cruise'],
-    cost: 2450,
-    travelers: 2,
-    review: 'An amazing cultural experience with incredible food and architecture.'
-  },
-  {
-    id: 2,
-    destination: 'Kyoto, Japan',
-    date: '2023-03-22',
-    duration: 10,
-    image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e',
-    rating: 4.9,
-    highlights: ['Fushimi Inari Shrine', 'Arashiyama Bamboo Forest', 'Kinkaku-ji'],
-    cost: 3200,
-    travelers: 1,
-    review: 'The perfect blend of traditional culture and modern convenience.'
-  },
-  {
-    id: 3,
-    destination: 'Santorini, Greece',
-    date: '2022-09-10',
-    duration: 5,
-    image: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff',
-    rating: 4.7,
-    highlights: ['Oia Sunset', 'Wine Tasting Tour', 'Red Beach'],
-    cost: 1850,
-    travelers: 2,
-    review: 'Breathtaking views and incredible Mediterranean cuisine.'
-  },
-  {
-    id: 4,
-    destination: 'New York, USA',
-    date: '2022-12-05',
-    duration: 4,
-    image: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9',
-    rating: 4.5,
-    highlights: ['Central Park', 'Statue of Liberty', 'Broadway Show'],
-    cost: 2100,
-    travelers: 3,
-    review: 'The city that never sleeps lived up to its reputation!'
-  },
-  {
-    id: 5,
-    destination: 'Bali, Indonesia',
-    date: '2022-07-18',
-    duration: 14,
-    image: 'https://images.unsplash.com/photo-1537953773345-d172ccf13cf1',
-    rating: 4.9,
-    highlights: ['Ubud Rice Terraces', 'Tanah Lot Temple', 'Uluwatu Cliff'],
-    cost: 2750,
-    travelers: 2,
-    review: 'A perfect blend of relaxation, culture, and adventure.'
-  },
-  {
-    id: 6,
-    destination: 'Rome, Italy',
-    date: '2022-04-30',
-    duration: 6,
-    image: 'https://images.unsplash.com/photo-1552832230-c0197043a9e3',
-    rating: 4.6,
-    highlights: ['Colosseum', 'Vatican Museums', 'Trevi Fountain'],
-    cost: 1950,
-    travelers: 2,
-    review: 'History comes alive around every corner in this magnificent city.'
-  }
-];
 
-// Custom hook for fetching past trips
+const toTrip = (booking) => ({
+  id: booking._id,
+  destination: booking.itemSummary,
+  date: booking.travelDate.slice(0, 10),
+  duration: 1,
+  image: tripImage(booking.type),
+  rating: null,
+  highlights: [],
+  cost: booking.totalAmount,
+  travelers: booking.passengers.length,
+  review: '',
+});
+
 const usePastTrips = () => {
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Simulate API call
-    const fetchTrips = async () => {
-      try {
-        // In a real app, this would be an API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        setTrips(mockTrips);
-        setLoading(false);
-      } catch (err) {
-        setError('Failed to load past trips');
-        setLoading(false);
-      }
-    };
+    const today = new Date().toISOString().slice(0, 10);
 
-    fetchTrips();
+    listBookings()
+      .then((bookings) =>
+        setTrips(
+          bookings
+            .filter((booking) => booking.status === 'completed' || booking.travelDate.slice(0, 10) < today)
+            .map(toTrip)
+        )
+      )
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
   return { trips, loading, error };
@@ -134,7 +71,7 @@ const TripCard = React.memo(({ trip, onSelect }) => {
           <span className="trip-date">{new Date(trip.date).toLocaleDateString()}</span>
           <span className="trip-duration">{trip.duration} days</span>
         </div>
-        <div className="trip-cost">${trip.cost}</div>
+        <div className="trip-cost">₹{trip.cost}</div>
       </div>
     </div>
   );
@@ -168,7 +105,7 @@ const TripModal = ({ trip, isOpen, onClose }) => {
             </div>
             <div className="info-item">
               <span className="label">Total Cost:</span>
-              <span>${trip.cost}</span>
+              <span>₹{trip.cost}</span>
             </div>
           </div>
           

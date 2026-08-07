@@ -1,112 +1,71 @@
 // FlightResults.jsx
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSearch } from '../../Context/SearchContext';
+import { useUser } from '../../Context/UserContext.jsx';
+import { flights as flightsApi } from '../../Api/inventory.js';
+import { createBooking } from '../../Api/bookings.js';
 import './FlightResults.css';
+
+const formatTime = (iso) =>
+  new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+const DEFAULT_SEARCH = {
+  origin: 'Anywhere',
+  destination: 'Anywhere',
+  departureDate: 'any date',
+  passengers: 1,
+};
+
+const toView = (flight) => ({
+  id: flight.code,
+  airline: flight.airline,
+  airlineCode: flight.flightNo.split('-')[0],
+  flightNumber: flight.flightNo,
+  departure: { airport: flight.from, time: formatTime(flight.departure), date: flight.departure.slice(0, 10) },
+  arrival: { airport: flight.to, time: formatTime(flight.arrival), date: flight.arrival.slice(0, 10) },
+  duration: `${Math.floor(flight.duration / 60)}h ${flight.duration % 60}m`,
+  stops: flight.stops,
+  price: flight.price,
+  aircraft: flight.aircraft,
+  amenities: flight.amenities,
+});
 
 const FlightResults = () => {
   const { searchData } = useSearch();
-  // Safe access with fallbacks
-  const searchParams = searchData || {
-    origin: 'Unknown',
-    destination: 'Unknown',
-    departureDate: 'N/A',
-    passengers: 1
-  };
-
+  const { user, isAuthenticated } = useUser();
+  const navigate = useNavigate();
+  const searchParams = searchData ?? DEFAULT_SEARCH;
   const [flights, setFlights] = useState([]);
   const [filteredFlights, setFilteredFlights] = useState([]);
   const [sortBy, setSortBy] = useState('price');
   const [filters, setFilters] = useState({
-    priceRange: [0, 2000],
+    priceRange: [0, 20000],
     airlines: [],
     stops: 'any',
     departureTime: 'any',
     duration: [0, 24]
   });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [selectedFlight, setSelectedFlight] = useState(null);
 
-  // Mock data fetch
   useEffect(() => {
-    const mockFlights = [
-      {
-        id: 1,
-        airline: 'Delta Airlines',
-        airlineCode: 'DL',
-        flightNumber: 'DL 2345',
-        departure: { airport: 'JFK', time: '08:30 AM', date: '2023-06-15' },
-        arrival: { airport: 'LAX', time: '11:45 AM', date: '2023-06-15' },
-        duration: '6h 15m',
-        stops: 0,
-        price: 349,
-        aircraft: 'Boeing 737',
-        amenities: ['Wi-Fi', 'Entertainment', 'Power Outlets'],
-        carbonEmissions: '85% avg'
-      },
-      {
-        id: 2,
-        airline: 'United Airlines',
-        airlineCode: 'UA',
-        flightNumber: 'UA 1567',
-        departure: { airport: 'JFK', time: '10:15 AM', date: '2023-06-15' },
-        arrival: { airport: 'LAX', time: '01:45 PM', date: '2023-06-15' },
-        duration: '6h 30m',
-        stops: 1,
-        stopDetails: [{ airport: 'ORD', duration: '1h 15m' }],
-        price: 289,
-        aircraft: 'Airbus A320',
-        amenities: ['Wi-Fi', 'Power Outlets'],
-        carbonEmissions: '92% avg'
-      },
-      {
-        id: 3,
-        airline: 'American Airlines',
-        airlineCode: 'AA',
-        flightNumber: 'AA 3456',
-        departure: { airport: 'JFK', time: '07:00 AM', date: '2023-06-15' },
-        arrival: { airport: 'LAX', time: '10:15 AM', date: '2023-06-15' },
-        duration: '6h 15m',
-        stops: 0,
-        price: 399,
-        aircraft: 'Boeing 787',
-        amenities: ['Wi-Fi', 'Entertainment', 'Power Outlets', 'USB Ports'],
-        carbonEmissions: '78% avg'
-      },
-      {
-        id: 4,
-        airline: 'JetBlue',
-        airlineCode: 'B6',
-        flightNumber: 'B6 789',
-        departure: { airport: 'JFK', time: '09:45 AM', date: '2023-06-15' },
-        arrival: { airport: 'LAX', time: '01:00 PM', date: '2023-06-15' },
-        duration: '6h 15m',
-        stops: 0,
-        price: 329,
-        aircraft: 'Airbus A321',
-        amenities: ['Wi-Fi', 'Entertainment', 'Snacks', 'Power Outlets'],
-        carbonEmissions: '82% avg'
-      },
-      {
-        id: 5,
-        airline: 'Spirit Airlines',
-        airlineCode: 'NK',
-        flightNumber: 'NK 567',
-        departure: { airport: 'JFK', time: '11:30 AM', date: '2023-06-15' },
-        arrival: { airport: 'LAX', time: '03:15 PM', date: '2023-06-15' },
-        duration: '6h 45m',
-        stops: 1,
-        stopDetails: [{ airport: 'LAS', duration: '1h 30m' }],
-        price: 219,
-        aircraft: 'Airbus A320',
-        amenities: [],
-        carbonEmissions: '95% avg'
-      }
-    ];
+    const query = {};
+    if (searchData?.origin) query.from = searchData.origin;
+    if (searchData?.destination) query.to = searchData.destination;
 
-    setFlights(mockFlights);
-    setFilteredFlights(mockFlights);
-    setLoading(false);
-  }, [searchParams]);
+    setLoading(true);
+    flightsApi
+      .search(query)
+      .then((items) => {
+        const views = items.map(toView);
+        setFlights(views);
+        setFilteredFlights(views);
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [searchData]);
 
   // Apply filters and sorting
   useEffect(() => {
@@ -181,10 +140,27 @@ const FlightResults = () => {
     setSelectedFlight(flight);
   };
 
-  const handleBookFlight = (flight) => {
-    alert(`Booking flight: ${flight.airline} ${flight.flightNumber}`);
-    // In a real app, this would navigate to the booking page
+  const handleBookFlight = async (flight) => {
+    if (!isAuthenticated) return navigate('/auth/login');
+
+    try {
+      await createBooking({
+        type: 'flight',
+        itemCode: flight.id,
+        itemSummary: `${flight.airline} ${flight.flightNumber} ${flight.departure.airport}-${flight.arrival.airport}`,
+        travelDate: flight.departure.date,
+        totalAmount: flight.price,
+        passengers: [{ name: user.name }],
+      });
+      navigate('/my-trips/upcoming');
+    } catch (err) {
+      setError(err.message);
+    }
   };
+
+  if (error) {
+    return <div className="error">Could not load flights: {error}</div>;
+  }
 
   if (loading) {
     return <div className="loading">Searching for flights...</div>;
@@ -236,8 +212,8 @@ const FlightResults = () => {
                 onChange={(e) => handlePriceRangeChange(filters.priceRange[0], parseInt(e.target.value))}
               />
               <div className="price-labels">
-                <span>${filters.priceRange[0]}</span>
-                <span>${filters.priceRange[1]}</span>
+                <span>₹{filters.priceRange[0]}</span>
+                <span>₹{filters.priceRange[1]}</span>
               </div>
             </div>
           </div>
@@ -354,7 +330,7 @@ const FlightResults = () => {
                   </div>
 
                   <div className="flight-price">
-                    <div className="price">${flight.price}</div>
+                    <div className="price">₹{flight.price}</div>
                     <button 
                       className="select-btn"
                       onClick={() => handleSelectFlight(flight)}
@@ -367,7 +343,6 @@ const FlightResults = () => {
                 <div className="flight-details">
                   <div className="details-row">
                     <div className="aircraft">Aircraft: {flight.aircraft}</div>
-                    <div className="carbon">Carbon emissions: {flight.carbonEmissions}</div>
                   </div>
                   
                   {flight.amenities.length > 0 && (
@@ -400,7 +375,7 @@ const FlightResults = () => {
         <div className="selected-flight-footer">
           <div className="selected-details">
             <div className="selected-summary">
-              {selectedFlight.airline} {selectedFlight.flightNumber} · {selectedFlight.departure.time} - {selectedFlight.arrival.time} · ${selectedFlight.price}
+              {selectedFlight.airline} {selectedFlight.flightNumber} · {selectedFlight.departure.time} - {selectedFlight.arrival.time} · ₹{selectedFlight.price}
             </div>
             <button 
               className="book-btn"

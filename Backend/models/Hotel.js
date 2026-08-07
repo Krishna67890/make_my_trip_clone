@@ -13,6 +13,10 @@ const hotelSchema = new mongoose.Schema({
   originalPrice: Number,
   rooms: { type: Number, default: 0 },
   amenities: [String],
+  description: String,
+  propertyType: String,
+  roomTypes: [String],
+  tags: [String],
   image: String,
 });
 

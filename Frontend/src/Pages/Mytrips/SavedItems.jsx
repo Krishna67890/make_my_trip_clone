@@ -239,7 +239,7 @@ const SavedItemCard = React.memo(({ item, onRemove, index }) => {
         </div>
         
         <div className="item-footer">
-          <div className="item-price">${item.price}{item.type === 'hotel' ? '/night' : ''}</div>
+          <div className="item-price">₹{item.price}{item.type === 'hotel' ? '/night' : ''}</div>
           <div className="saved-date">Saved on {formatDate(item.savedDate)}</div>
         </div>
         

@@ -1,7 +1,8 @@
 // TrainSearch.jsx
 import React, { useState } from 'react';
 import { Search, MapPin, Calendar, Users, Filter } from 'lucide-react';
-import { trainsData } from '../../Data/MockData/TrainsData';
+import { trains } from '../../Api/inventory.js';
+import { useApi } from '../../Hooks/useApi.js';
 import TrainCard from './TrainCard';
 import TrainFilters from './TrainFilters';
 import './TrainSearch.css';
@@ -24,16 +25,15 @@ const TrainSearch = () => {
 
   const [sortBy, setSortBy] = useState('departure');
   const [showFilters, setShowFilters] = useState(false);
+  const [query, setQuery] = useState({});
 
-  const filteredTrains = trainsData
-    .filter(train => {
-      const matchesFrom = searchParams.from ? 
-        train.from.toLowerCase().includes(searchParams.from.toLowerCase()) : true;
-      const matchesTo = searchParams.to ? 
-        train.to.toLowerCase().includes(searchParams.to.toLowerCase()) : true;
-      
-      return matchesFrom && matchesTo;
-    })
+  const { data: results, loading, error } = useApi(() => trains.search(query), [query]);
+
+  const handleSearch = () => {
+    setQuery({ from: searchParams.from, to: searchParams.to });
+  };
+
+  const filteredTrains = [...(results ?? [])]
     .sort((a, b) => {
       switch (sortBy) {
         case 'departure': return a.departureTime.localeCompare(b.departureTime);
@@ -90,7 +90,7 @@ const TrainSearch = () => {
             </select>
           </div>
 
-          <button className="search-btn">
+          <button className="search-btn" onClick={handleSearch}>
             <Search size={20} />
             Search Trains
           </button>
@@ -104,7 +104,11 @@ const TrainSearch = () => {
 
         <div className="results-main">
           <div className="results-header">
-            <h3>{filteredTrains.length} Trains Found</h3>
+            <h3>
+              {loading && 'Searching trains…'}
+              {error && `Could not load trains: ${error}`}
+              {!loading && !error && `${filteredTrains.length} Trains Found`}
+            </h3>
             <div className="results-controls">
               <button 
                 className="filter-toggle"
@@ -127,7 +131,7 @@ const TrainSearch = () => {
 
           <div className="trains-list">
             {filteredTrains.map(train => (
-              <TrainCard key={train.id} train={train} classType={searchParams.class} />
+              <TrainCard key={train.code} train={train} classType={searchParams.class} />
             ))}
           </div>
         </div>
