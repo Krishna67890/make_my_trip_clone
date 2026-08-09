@@ -1,0 +1,170 @@
+/* UserMenu.css — avatar trigger in the top bar plus its dropdown.
+   The dropdown is anchored to the trigger and lifted above the header, so it
+   opens over the page instead of under the search strip. */
+
+.user-menu-container {
+  position: relative;
+}
+
+.user-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-full, 9999px);
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast, all 0.2s ease);
+}
+
+.user-trigger:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.user-trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.user-avatar,
+.user-avatar-large {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: var(--radius-full, 9999px);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.user-trigger .user-name {
+  max-width: 10ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.user-menu-container .user-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 1200;
+  width: max-content;
+  min-width: 260px;
+  max-width: min(320px, calc(100vw - 2rem));
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 0.9rem;
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md, 12px);
+  box-shadow: var(--shadow-lg, 0 20px 25px -5px rgba(0, 0, 0, 0.12));
+  color: var(--gray-800);
+}
+
+.user-menu-container .user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.user-menu-container .user-avatar-large {
+  width: 48px;
+  height: 48px;
+  background: var(--grad-primary, #008cff);
+  color: var(--white);
+}
+
+.user-menu-container .user-details {
+  min-width: 0;
+}
+
+.user-menu-container .user-details h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--gray-900);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.user-menu-container .user-details p {
+  margin: 0.1rem 0 0;
+  font-size: 0.82rem;
+  color: var(--gray-500);
+  overflow-wrap: anywhere;
+}
+
+.user-menu-container .user-points {
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--warning, #b45309);
+}
+
+.user-menu-container .dropdown-divider {
+  height: 1px;
+  margin: 0.75rem 0;
+  background: var(--gray-200);
+}
+
+.user-menu-container .menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.user-menu-container .menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: none;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: var(--gray-700);
+  font: inherit;
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition-fast, all 0.2s ease);
+}
+
+.user-menu-container .menu-item:hover {
+  background: var(--gray-100);
+  color: var(--primary);
+}
+
+.user-menu-container .menu-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+@media (max-width: 480px) {
+  .user-trigger .user-name {
+    display: none;
+  }
+
+  .user-menu-container .user-dropdown {
+    min-width: 0;
+    width: calc(100vw - 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-trigger,
+  .user-menu-container .menu-item {
+    transition: none;
+  }
+}

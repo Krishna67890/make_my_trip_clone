@@ -1,13 +1,47 @@
 // TrainResults.jsx
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSearch } from '../../Context/SearchContext';
+import { useUser } from '../../Context/UserContext.jsx';
+import { createBooking } from '../../Api/bookings.js';
+import { trains as trainsApi } from '../../Api/inventory.js';
 import './TrainResults.css';
 
-const TrainResults = ({ searchParams }) => {
+const DEFAULT_SEARCH = {
+  origin: 'Anywhere',
+  destination: 'Anywhere',
+  date: 'any date',
+  passengers: 1,
+};
+
+const toView = (train) => ({
+  id: train.code,
+  name: train.name,
+  number: train.number,
+  departure: { time: train.departureTime, station: train.fromStation },
+  arrival: { time: train.arrivalTime, station: train.toStation },
+  duration: `${Math.floor(train.duration / 60)}h ${train.duration % 60}m`,
+  price: train.fare,
+  originalPrice: Math.round(train.fare * 1.2),
+  discount: 17,
+  class: train.classes[0]?.type,
+  type: train.type,
+  amenities: train.amenities ?? ['WiFi', 'Power Outlets', 'Food Service'],
+  seats: train.seats,
+  status: train.status,
+  operator: train.operator,
+});
+
+const TrainResults = () => {
+  const { searchData } = useSearch();
+  const { user, isAuthenticated } = useUser();
+  const searchParams = searchData ?? DEFAULT_SEARCH;
+  const navigate = useNavigate();
   const [trains, setTrains] = useState([]);
   const [filteredTrains, setFilteredTrains] = useState([]);
   const [sortBy, setSortBy] = useState('departure');
   const [filters, setFilters] = useState({
-    priceRange: [0, 500],
+    priceRange: [0, 6000],
     departureTime: { start: 0, end: 24 },
     arrivalTime: { start: 0, end: 24 },
     trainClass: [],
@@ -18,122 +52,19 @@ const TrainResults = ({ searchParams }) => {
   const [selectedTrain, setSelectedTrain] = useState(null);
   const [expandedTrain, setExpandedTrain] = useState(null);
 
-  // Mock data fetch
-  useEffect(() => {
-    const mockTrains = [
-      {
-        id: 1,
-        name: 'Express 202',
-        number: 'EXP202',
-        departure: { time: '08:30', station: 'Central Station' },
-        arrival: { time: '12:45', station: 'Grand Central' },
-        duration: '4h 15m',
-        price: 89,
-        originalPrice: 110,
-        discount: 19,
-        class: 'First Class',
-        type: 'Express',
-        amenities: ['WiFi', 'Power Outlets', 'Food Service', 'Air Conditioning'],
-        seats: { available: 12, total: 50 },
-        status: 'On Time',
-        operator: 'National Rail',
-        coordinates: { lat: 40.7128, lng: -74.0060 }
-      },
-      {
-        id: 2,
-        name: 'Bullet X',
-        number: 'BULX305',
-        departure: { time: '09:15', station: 'Central Station' },
-        arrival: { time: '11:30', station: 'Metro Terminal' },
-        duration: '2h 15m',
-        price: 125,
-        originalPrice: 150,
-        discount: 17,
-        class: 'Business',
-        type: 'High Speed',
-        amenities: ['WiFi', 'Power Outlets', 'Food Service', 'Air Conditioning', 'Entertainment'],
-        seats: { available: 5, total: 40 },
-        status: 'On Time',
-        operator: 'High Speed Rail',
-        coordinates: { lat: 40.7081, lng: -74.0120 }
-      },
-      {
-        id: 3,
-        name: 'Regional 45',
-        number: 'REG45',
-        departure: { time: '10:00', station: 'Central Station' },
-        arrival: { time: '14:20', station: 'North Station' },
-        duration: '4h 20m',
-        price: 45,
-        originalPrice: 55,
-        discount: 18,
-        class: 'Economy',
-        type: 'Regional',
-        amenities: ['Power Outlets', 'Air Conditioning'],
-        seats: { available: 32, total: 60 },
-        status: 'On Time',
-        operator: 'Regional Rail',
-        coordinates: { lat: 40.7200, lng: -74.0050 }
-      },
-      {
-        id: 4,
-        name: 'Night Owl',
-        number: 'NGT755',
-        departure: { time: '22:30', station: 'Central Station' },
-        arrival: { time: '06:15', station: 'Lakeside Terminal' },
-        duration: '7h 45m',
-        price: 79,
-        originalPrice: 99,
-        discount: 20,
-        class: 'Sleeper',
-        type: 'Overnight',
-        amenities: ['WiFi', 'Power Outlets', 'Bedding', 'Private Cabin', 'Breakfast'],
-        seats: { available: 8, total: 20 },
-        status: 'On Time',
-        operator: 'National Rail',
-        coordinates: { lat: 40.7090, lng: -74.0105 }
-      },
-      {
-        id: 5,
-        name: 'Coastal Express',
-        number: 'CST601',
-        departure: { time: '07:45', station: 'Central Station' },
-        arrival: { time: '13:10', station: 'Seaside Central' },
-        duration: '5h 25m',
-        price: 65,
-        originalPrice: 75,
-        discount: 13,
-        class: 'Economy',
-        type: 'Scenic',
-        amenities: ['WiFi', 'Power Outlets', 'Food Service', 'Air Conditioning', 'Observation Car'],
-        seats: { available: 25, total: 55 },
-        status: 'On Time',
-        operator: 'Coastal Rail',
-        coordinates: { lat: 40.7150, lng: -74.0150 }
-      },
-      {
-        id: 6,
-        name: 'Metro Rapid',
-        number: 'MTR101',
-        departure: { time: '06:30', station: 'Central Station' },
-        arrival: { time: '08:45', station: 'Downtown Terminal' },
-        duration: '2h 15m',
-        price: 35,
-        originalPrice: 40,
-        discount: 13,
-        class: 'Standard',
-        type: 'Commuter',
-        amenities: ['Power Outlets', 'Air Conditioning'],
-        seats: { available: 42, total: 70 },
-        status: 'On Time',
-        operator: 'Metro Rail',
-        coordinates: { lat: 40.6400, lng: -74.0850 }
-      }
-    ];
+  const [error, setError] = useState(null);
 
-    setTrains(mockTrains);
-    setFilteredTrains(mockTrains);
-    setLoading(false);
+  useEffect(() => {
+    setLoading(true);
+    trainsApi
+      .search({})
+      .then((items) => {
+        const views = items.map(toView);
+        setTrains(views);
+        setFilteredTrains(views);
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, [searchParams]);
 
   // Apply filters and sorting
@@ -237,9 +168,22 @@ const TrainResults = ({ searchParams }) => {
     setExpandedTrain(expandedTrain === trainId ? null : trainId);
   };
 
-  const handleBookTrain = (train) => {
-    alert(`Booking train: ${train.name} (${train.number})`);
-    // In a real app, this would navigate to the booking page
+  const handleBookTrain = async (train) => {
+    if (!isAuthenticated) return navigate('/auth/login');
+
+    try {
+      await createBooking({
+        type: 'train',
+        itemCode: train.id,
+        itemSummary: `${train.name} (${train.number}) ${train.departure.station}-${train.arrival.station}`,
+        travelDate: new Date().toISOString().slice(0, 10),
+        totalAmount: train.price,
+        passengers: [{ name: user.name }],
+      });
+      navigate('/my-trips/upcoming');
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   const formatTimeRange = (start, end) => {
@@ -252,6 +196,10 @@ const TrainResults = ({ searchParams }) => {
     if (percentage > 20) return 'medium';
     return 'low';
   };
+
+  if (error) {
+    return <div className="error">Could not load trains: {error}</div>;
+  }
 
   if (loading) {
     return <div className="loading">Searching for trains...</div>;
@@ -298,8 +246,8 @@ const TrainResults = ({ searchParams }) => {
                 className="slider"
               />
               <div className="range-values">
-                <span>${filters.priceRange[0]}</span>
-                <span>${filters.priceRange[1]}</span>
+                <span>₹{filters.priceRange[0]}</span>
+                <span>₹{filters.priceRange[1]}</span>
               </div>
             </div>
           </div>
@@ -471,9 +419,9 @@ const TrainResults = ({ searchParams }) => {
                 <div className="train-pricing">
                   <div className="price-info">
                     {train.originalPrice > train.price && (
-                      <div className="original-price">${train.originalPrice}</div>
+                      <div className="original-price">₹{train.originalPrice}</div>
                     )}
-                    <div className="final-price">${train.price}</div>
+                    <div className="final-price">₹{train.price}</div>
                     <div className="price-note">per passenger</div>
                   </div>
                   
@@ -551,7 +499,7 @@ const TrainResults = ({ searchParams }) => {
               </div>
             </div>
             <div className="selected-price">
-              <span className="price">${selectedTrain.price}</span>
+              <span className="price">₹{selectedTrain.price}</span>
               <span className="per-passenger">per passenger</span>
             </div>
             <button 

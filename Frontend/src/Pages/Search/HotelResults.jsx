@@ -1,13 +1,49 @@
 // HotelResults.jsx
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSearch } from '../../Context/SearchContext';
+import { useUser } from '../../Context/UserContext.jsx';
+import { createBooking } from '../../Api/bookings.js';
+import { hotels as hotelsApi } from '../../Api/inventory.js';
 import './HotelResults.css';
 
-const HotelResults = ({ searchParams }) => {
+const DEFAULT_SEARCH = {
+  destination: 'India',
+  checkIn: 'any date',
+  checkOut: 'any date',
+  guests: 2,
+  rooms: 1,
+};
+
+const toView = (hotel) => ({
+  id: hotel.code,
+  name: hotel.name,
+  image: hotel.image,
+  rating: hotel.rating,
+  reviewCount: hotel.reviews,
+  price: hotel.price,
+  originalPrice: hotel.originalPrice,
+  discount: Math.round((1 - hotel.price / hotel.originalPrice) * 100),
+  location: hotel.location,
+  distance: hotel.distance,
+  stars: Math.round(hotel.rating),
+  amenities: hotel.amenities,
+  description: hotel.description,
+  roomTypes: hotel.roomTypes,
+  propertyType: hotel.propertyType,
+  tags: hotel.tags,
+});
+
+const HotelResults = () => {
+  const { searchData } = useSearch();
+  const { user, isAuthenticated } = useUser();
+  const searchParams = searchData ?? DEFAULT_SEARCH;
+  const navigate = useNavigate();
   const [hotels, setHotels] = useState([]);
   const [filteredHotels, setFilteredHotels] = useState([]);
   const [sortBy, setSortBy] = useState('recommended');
   const [filters, setFilters] = useState({
-    priceRange: [0, 500],
+    priceRange: [0, 25000],
     starRating: [],
     amenities: [],
     propertyTypes: [],
@@ -20,128 +56,19 @@ const HotelResults = ({ searchParams }) => {
   const [expandedHotel, setExpandedHotel] = useState(null);
   const [viewMode, setViewMode] = useState('list'); // 'list' or 'map'
 
-  // Mock data fetch
-  useEffect(() => {
-    const mockHotels = [
-      {
-        id: 1,
-        name: 'Grand Plaza Hotel',
-        image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 4.5,
-        reviewCount: 1247,
-        price: 189,
-        originalPrice: 225,
-        discount: 16,
-        location: 'Downtown',
-        distance: 0.8,
-        stars: 4,
-        amenities: ['Free WiFi', 'Swimming Pool', 'Spa', 'Fitness Center', 'Restaurant', 'Bar'],
-        description: 'Luxury hotel in the heart of downtown with stunning city views and exceptional service.',
-        roomTypes: ['Standard King', 'Deluxe Queen', 'Executive Suite', 'Presidential Suite'],
-        propertyType: 'Luxury Hotel',
-        tags: ['Free Cancellation', 'Breakfast Included', 'Pay at Hotel'],
-        coordinates: { lat: 40.7128, lng: -74.0060 }
-      },
-      {
-        id: 2,
-        name: 'Seaside Resort & Spa',
-        image: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 4.8,
-        reviewCount: 892,
-        price: 279,
-        originalPrice: 350,
-        discount: 20,
-        location: 'Beachfront',
-        distance: 2.5,
-        stars: 5,
-        amenities: ['Free WiFi', 'Swimming Pool', 'Spa', 'Fitness Center', 'Beach Access', 'Restaurant', 'Bar', 'Room Service'],
-        description: 'Beachfront luxury resort with private beach access, world-class spa, and panoramic ocean views.',
-        roomTypes: ['Ocean View Room', 'Beachfront Suite', 'Villa', 'Penthouse'],
-        propertyType: 'Resort',
-        tags: ['Free Cancellation', 'Breakfast Included', 'All-Inclusive Option'],
-        coordinates: { lat: 40.7081, lng: -74.0120 }
-      },
-      {
-        id: 3,
-        name: 'Urban Boutique Hotel',
-        image: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 4.3,
-        reviewCount: 567,
-        price: 129,
-        originalPrice: 149,
-        discount: 13,
-        location: 'Arts District',
-        distance: 1.2,
-        stars: 3,
-        amenities: ['Free WiFi', 'Restaurant', 'Bar', 'Pet Friendly', 'Bike Rental'],
-        description: 'Trendy boutique hotel in the vibrant arts district featuring local artwork and designer rooms.',
-        roomTypes: ['Cozy Queen', 'Loft Style', 'Artist Suite'],
-        propertyType: 'Boutique Hotel',
-        tags: ['Free Cancellation', 'Pet Friendly', 'Arts District'],
-        coordinates: { lat: 40.7200, lng: -74.0050 }
-      },
-      {
-        id: 4,
-        name: 'Business Class Inn',
-        image: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 4.1,
-        reviewCount: 432,
-        price: 99,
-        originalPrice: 119,
-        discount: 17,
-        location: 'Financial District',
-        distance: 0.5,
-        stars: 3,
-        amenities: ['Free WiFi', 'Business Center', 'Fitness Center', 'Restaurant', 'Meeting Rooms'],
-        description: 'Modern hotel designed for business travelers with fully equipped workspaces and convenient downtown location.',
-        roomTypes: ['Standard Room', 'Executive Room', 'Conference Suite'],
-        propertyType: 'Business Hotel',
-        tags: ['Free Cancellation', 'Business Center', 'Airport Shuttle'],
-        coordinates: { lat: 40.7090, lng: -74.0105 }
-      },
-      {
-        id: 5,
-        name: 'Garden View Bed & Breakfast',
-        image: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 4.6,
-        reviewCount: 378,
-        price: 145,
-        originalPrice: 165,
-        discount: 12,
-        location: 'Historic District',
-        distance: 1.8,
-        stars: 4,
-        amenities: ['Free WiFi', 'Free Breakfast', 'Garden', 'Terrace', 'Free Parking'],
-        description: 'Charming B&B in a historic building with beautiful gardens and personalized service.',
-        roomTypes: ['Garden View Room', 'Historic Suite', 'Cottage'],
-        propertyType: 'Bed & Breakfast',
-        tags: ['Free Breakfast', 'Free Parking', 'Historic Building'],
-        coordinates: { lat: 40.7150, lng: -74.0150 }
-      },
-      {
-        id: 6,
-        name: 'Budget Stay Inn',
-        image: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 3.9,
-        reviewCount: 1256,
-        price: 69,
-        originalPrice: 79,
-        discount: 13,
-        location: 'Airport Area',
-        distance: 8.5,
-        stars: 2,
-        amenities: ['Free WiFi', 'Free Parking', '24-hour Front Desk', 'Shuttle Service'],
-        description: 'Affordable accommodation near the airport with free shuttle service and comfortable rooms.',
-        roomTypes: ['Standard Room', 'Double Room', 'Family Room'],
-        propertyType: 'Budget Hotel',
-        tags: ['Free Cancellation', 'Airport Shuttle', 'Free Parking'],
-        coordinates: { lat: 40.6400, lng: -74.0850 }
-      }
-    ];
+  const [error, setError] = useState(null);
 
-    setHotels(mockHotels);
-    setFilteredHotels(mockHotels);
-    setLoading(false);
+  useEffect(() => {
+    setLoading(true);
+    hotelsApi
+      .search(searchParams?.location ? { location: searchParams.location } : {})
+      .then((items) => {
+        const views = items.map(toView);
+        setHotels(views);
+        setFilteredHotels(views);
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, [searchParams]);
 
   // Apply filters and sorting
@@ -235,9 +162,22 @@ const HotelResults = ({ searchParams }) => {
     setExpandedHotel(expandedHotel === hotelId ? null : hotelId);
   };
 
-  const handleBookHotel = (hotel) => {
-    alert(`Booking hotel: ${hotel.name}`);
-    // In a real app, this would navigate to the booking page
+  const handleBookHotel = async (hotel) => {
+    if (!isAuthenticated) return navigate('/auth/login');
+
+    try {
+      await createBooking({
+        type: 'hotel',
+        itemCode: hotel.id,
+        itemSummary: `${hotel.name}, ${hotel.location}`,
+        travelDate: new Date().toISOString().slice(0, 10),
+        totalAmount: hotel.price,
+        passengers: [{ name: user.name }],
+      });
+      navigate('/my-trips/upcoming');
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   const renderStars = (rating, type = 'rating') => {
@@ -266,6 +206,10 @@ const HotelResults = ({ searchParams }) => {
       ? `${Math.round(distance * 1000)}m from center` 
       : `${distance}km from center`;
   };
+
+  if (error) {
+    return <div className="error">Could not load hotels: {error}</div>;
+  }
 
   if (loading) {
     return <div className="loading">Searching for hotels...</div>;
@@ -344,8 +288,8 @@ const HotelResults = ({ searchParams }) => {
                 onChange={(e) => handlePriceRangeChange(filters.priceRange[0], parseInt(e.target.value))}
               />
               <div className="price-labels">
-                <span>${filters.priceRange[0]}</span>
-                <span>${filters.priceRange[1]}</span>
+                <span>₹{filters.priceRange[0]}</span>
+                <span>₹{filters.priceRange[1]}</span>
               </div>
             </div>
           </div>
@@ -514,8 +458,8 @@ const HotelResults = ({ searchParams }) => {
                   <div className="hotel-actions">
                     <div className="price-info">
                       <div className="price-container">
-                        <div className="original-price">${hotel.originalPrice}</div>
-                        <div className="final-price">${hotel.price}</div>
+                        <div className="original-price">₹{hotel.originalPrice}</div>
+                        <div className="final-price">₹{hotel.price}</div>
                         <div className="price-note">per night</div>
                       </div>
                       <div className="taxes">Includes taxes and fees</div>
@@ -550,7 +494,7 @@ const HotelResults = ({ searchParams }) => {
                               <div className="room-features">Free cancellation · Breakfast included</div>
                             </div>
                             <div className="room-price">
-                              <div className="price">${hotel.price + index * 20}</div>
+                              <div className="price">₹{hotel.price + index * 20}</div>
                               <button className="book-room-btn">Select</button>
                             </div>
                           </div>
@@ -578,7 +522,7 @@ const HotelResults = ({ searchParams }) => {
         <div className="selected-hotel-footer">
           <div className="selected-details">
             <div className="selected-summary">
-              {selectedHotel.name} · ${selectedHotel.price} per night · {selectedHotel.location}
+              {selectedHotel.name} · ₹{selectedHotel.price} per night · {selectedHotel.location}
             </div>
             <button 
               className="book-btn"

@@ -1,113 +1,26 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { listBookings, cancelBooking } from '../../Api/bookings.js';
+import { tripImage } from '../../Data/tripImages.js';
 import { useInView } from 'react-intersection-observer';
 import { motion, AnimatePresence } from 'framer-motion';
 import './UpcomingTrips.css';
 
-// Mock data for upcoming trips
-const mockUpcomingTrips = [
-  {
-    id: 1,
-    destination: 'Tokyo, Japan',
-    startDate: '2023-11-15',
-    endDate: '2023-11-25',
-    duration: 10,
-    image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf',
-    status: 'confirmed',
-    bookingReference: 'TK2023JPN',
-    travelers: 2,
-    totalCost: 3850,
-    itinerary: [
-      { day: 1, activity: 'Arrival at Narita Airport' },
-      { day: 1, activity: 'Check-in at Hotel' },
-      { day: 2, activity: 'Explore Shibuya and Harajuku' },
-      { day: 3, activity: 'Visit Asakusa and Senso-ji Temple' },
-      { day: 4, activity: 'Day trip to Mount Fuji' }
-    ],
-    accommodations: [
-      { name: 'Tokyo Grand Hotel', nights: 4, type: 'Hotel' },
-      { name: 'Traditional Ryokan Experience', nights: 2, type: 'Ryokan' }
-    ],
-    flights: [
-      { airline: 'Japan Airlines', departure: '09:00 AM', arrival: '02:30 PM' }
-    ]
-  },
-  {
-    id: 2,
-    destination: 'Barcelona, Spain',
-    startDate: '2023-12-10',
-    endDate: '2023-12-17',
-    duration: 7,
-    image: 'https://images.unsplash.com/photo-1583422409516-2895a77efded',
-    status: 'confirmed',
-    bookingReference: 'BCN2023ESP',
-    travelers: 4,
-    totalCost: 2750,
-    itinerary: [
-      { day: 1, activity: 'Arrival at Barcelona Airport' },
-      { day: 1, activity: 'Check-in at Apartment' },
-      { day: 2, activity: 'Visit Sagrada Familia' },
-      { day: 3, activity: 'Explore Gothic Quarter' },
-      { day: 4, activity: 'Day at Barceloneta Beach' }
-    ],
-    accommodations: [
-      { name: 'Seaside Apartment', nights: 6, type: 'Apartment' }
-    ],
-    flights: [
-      { airline: 'Iberia', departure: '11:30 AM', arrival: '02:00 PM' }
-    ]
-  },
-  {
-    id: 3,
-    destination: 'Bali, Indonesia',
-    startDate: '2024-01-05',
-    endDate: '2024-01-20',
-    duration: 15,
-    image: 'https://images.unsplash.com/photo-1537953773345-d172ccf13cf1',
-    status: 'pending',
-    bookingReference: 'BL2024IDN',
-    travelers: 2,
-    totalCost: 2950,
-    itinerary: [
-      { day: 1, activity: 'Arrival at Denpasar Airport' },
-      { day: 1, activity: 'Transfer to Ubud Villa' },
-      { day: 2, activity: 'Yoga and Meditation Retreat' },
-      { day: 3, activity: 'Visit Tegallalang Rice Terraces' },
-      { day: 4, activity: 'Monkey Forest Sanctuary' }
-    ],
-    accommodations: [
-      { name: 'Ubud Luxury Villa', nights: 7, type: 'Villa' },
-      { name: 'Beachfront Resort', nights: 7, type: 'Resort' }
-    ],
-    flights: [
-      { airline: 'Garuda Indonesia', departure: '08:45 PM', arrival: '06:30 AM' }
-    ]
-  },
-  {
-    id: 4,
-    destination: 'New York, USA',
-    startDate: '2023-10-28',
-    endDate: '2023-11-02',
-    duration: 5,
-    image: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9',
-    status: 'completed',
-    bookingReference: 'NYC2023USA',
-    travelers: 1,
-    totalCost: 1850,
-    itinerary: [
-      { day: 1, activity: 'Arrival at JFK Airport' },
-      { day: 1, activity: 'Check-in at Times Square Hotel' },
-      { day: 2, activity: 'Broadway Show' },
-      { day: 3, activity: 'Statue of Liberty Tour' },
-      { day: 4, activity: 'Central Park Exploration' }
-    ],
-    accommodations: [
-      { name: 'Manhattan Skyline Hotel', nights: 4, type: 'Hotel' }
-    ],
-    flights: [
-      { airline: 'Delta Airlines', departure: '07:00 AM', arrival: '10:15 AM' }
-    ]
-  }
-];
+
+const toTrip = (booking) => ({
+  id: booking._id,
+  destination: booking.itemSummary,
+  startDate: booking.travelDate.slice(0, 10),
+  endDate: booking.travelDate.slice(0, 10),
+  duration: 1,
+  image: tripImage(booking.type),
+  status: booking.status,
+  bookingReference: booking.reference,
+  travelers: booking.passengers.length,
+  totalCost: booking.totalAmount,
+  itinerary: [],
+  accommodations: [],
+  flights: [],
+});
 
 // Custom hook for fetching upcoming trips
 const useUpcomingTrips = () => {
@@ -116,23 +29,22 @@ const useUpcomingTrips = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Simulate API call
-    const fetchTrips = async () => {
-      try {
-        // In a real app, this would be an API call
-        await new Promise(resolve => setTimeout(resolve, 1200));
-        setTrips(mockUpcomingTrips);
-        setLoading(false);
-      } catch (err) {
-        setError('Failed to load upcoming trips');
-        setLoading(false);
-      }
-    };
+    const today = new Date().toISOString().slice(0, 10);
 
-    fetchTrips();
+    listBookings()
+      .then((bookings) =>
+        setTrips(
+          bookings
+            .filter((booking) => booking.status !== 'cancelled' && booking.travelDate.slice(0, 10) >= today)
+            .map(toTrip)
+        )
+      )
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
-  const cancelTrip = useCallback((id) => {
+  const cancelTrip = useCallback(async (id) => {
+    await cancelBooking(id);
     setTrips(prev => prev.filter(trip => trip.id !== id));
   }, []);
 
@@ -273,7 +185,7 @@ const TripCard = React.memo(({ trip, onCancel, index }) => {
           </div>
           <div className="detail-item">
             <span className="detail-label">Total Cost:</span>
-            <span className="detail-value">${trip.totalCost}</span>
+            <span className="detail-value">₹{trip.totalCost}</span>
           </div>
         </div>
         

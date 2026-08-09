@@ -1,7 +1,7 @@
 // BusFilters.jsx
 import React from 'react';
-import { busOperators } from '../../data/constants/busOperators';
-import { amenities } from '../../data/constants/amenities';
+import { busOperators } from '../../Data/Constants/BusOperator';
+import { amenities } from '../../Data/Constants/amenities';
 import './BusFilters.css';
 
 const BusFilters = ({ filters, onFiltersChange }) => {

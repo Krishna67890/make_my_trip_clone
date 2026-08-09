@@ -1,0 +1,86 @@
+/* QuickLinks.css — the four-up strip above the footer on every page. */
+
+.quick-links {
+  background: var(--gray-50, #f8fafc);
+  border-top: 1px solid var(--gray-200);
+  padding: 2rem 0;
+}
+
+.quick-links-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.quick-links .quick-link-item {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: 1rem;
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md, 12px);
+  transition: var(--transition-fast, all 0.2s ease);
+}
+
+.quick-links .quick-link-item:hover {
+  border-color: var(--primary-light);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.quick-links .quick-link-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md, 12px);
+  background: var(--grad-primary, #008cff);
+  color: var(--white);
+}
+
+.quick-links .quick-link-content {
+  min-width: 0;
+}
+
+.quick-links .quick-link-content h4 {
+  margin: 0 0 0.15rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.quick-links .quick-link-content p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--gray-500);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .quick-links {
+    padding: 1.25rem 0;
+  }
+
+  .quick-links-container {
+    grid-template-columns: 1fr;
+    padding: 0 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-links .quick-link-item {
+    transition: none;
+  }
+
+  .quick-links .quick-link-item:hover {
+    transform: none;
+  }
+}

@@ -5,7 +5,7 @@ import {
   HelpCircle, Download, BookOpen, Globe,
   Camera, Sun, Wallet, Info, Heart
 } from 'lucide-react';
-import '../../Styles/Pages/Destinations/TravelTips.css';
+import '../../Styles/Pages/TravelTips/TravelTips.css';
 
 const TravelTips = () => {
   const [activeTab, setActiveTab] = useState('how');

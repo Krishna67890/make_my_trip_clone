@@ -1,0 +1,75 @@
+/* RatingFilter.css — star checkboxes in the results sidebar. */
+
+.rating-filter {
+  padding: 1rem;
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md, 12px);
+}
+
+.rating-filter h4 {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.rating-filter .rating-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--radius-sm, 8px);
+  cursor: pointer;
+  transition: var(--transition-fast, all 0.2s ease);
+}
+
+.rating-filter .rating-option:hover {
+  background: var(--gray-50, #f8fafc);
+}
+
+.rating-filter .rating-option input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.rating-filter .rating-stars {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 1px;
+  color: var(--accent, #ffc107);
+}
+
+/* The label takes the remaining room and truncates; the count keeps its own
+   width, so a narrow sidebar never pushes it out of the row. */
+.rating-filter .rating-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.88rem;
+  color: var(--gray-700);
+}
+
+.rating-filter .rating-count {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  color: var(--gray-400);
+}
+
+@media (max-width: 400px) {
+  .rating-filter .rating-count {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rating-filter .rating-option {
+    transition: none;
+  }
+}

@@ -1,12 +1,16 @@
 /* Navbar.css */
+
+/* position: relative, NOT sticky with z-index 1000. The navbar sits inside
+   .layout-header, which is the sticky element and already carries the
+   z-index of the whole bar. A second stacking context at 1000 here made the
+   top bar paint over everything under it in the header — the date fields of
+   the search strip and any open date popup included. */
 .navbar {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   padding: 0.75rem 0;
   box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
-  position: sticky;
-  top: 0;
-  z-index: 1000;
+  position: relative;
   backdrop-filter: blur(10px);
 }
 
@@ -141,11 +145,16 @@
 }
 
 /* Mobile Navigation */
+/* Drops over the search strip, so it needs to outrank it explicitly now that
+   the navbar itself no longer opens a stacking context. */
 .navbar-mobile {
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
+  z-index: 10;
+  max-height: calc(100vh - 100%);
+  overflow-y: auto;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   padding: 1rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);

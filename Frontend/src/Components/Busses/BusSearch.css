@@ -1,0 +1,6 @@
+@import '../../Styles/search-layout.css';
+
+.bus-search {
+  background: var(--surface-alt);
+  min-height: 100vh;
+}

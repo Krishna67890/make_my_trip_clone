@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Search, Plane, Calendar, Users, ChevronDown, MapPin } from 'lucide-react';
-import { flightsData } from '../../data/mockData/flightsData';
+import { flights } from '../../Api/inventory.js';
+import { useApi } from '../../Hooks/useApi.js';
 import FlightCard from './FlightCard';
 import FlightFilters from './FlightFilters';
 import './FlightSearch.css';
@@ -25,12 +26,15 @@ const FlightSearch = () => {
   });
 
   const [sortBy, setSortBy] = useState('price');
+  const [query, setQuery] = useState({});
+
+  const { data: results, loading, error } = useApi(() => flights.search(query), [query]);
 
   const handleSearch = () => {
-    console.log('Searching flights with:', searchParams);
+    setQuery({ from: searchParams.from, to: searchParams.to });
   };
 
-  const filteredFlights = flightsData
+  const filteredFlights = (results ?? [])
     .filter(flight => {
       const matchesPrice = flight.price >= filters.priceRange[0] && flight.price <= filters.priceRange[1];
       const matchesAirlines = filters.airlines.length === 0 || filters.airlines.includes(flight.airline);
@@ -40,7 +44,7 @@ const FlightSearch = () => {
     .sort((a, b) => {
       switch (sortBy) {
         case 'price': return a.price - b.price;
-        case 'duration': return a.duration.localeCompare(b.duration);
+        case 'duration': return a.duration - b.duration;
         case 'departure': return new Date(a.departure) - new Date(b.departure);
         default: return 0;
       }
@@ -139,7 +143,11 @@ const FlightSearch = () => {
 
         <div className="results-main">
           <div className="results-header">
-            <h3>{filteredFlights.length} Flights Found</h3>
+            <h3>
+              {loading && 'Searching flights…'}
+              {error && `Could not load flights: ${error}`}
+              {!loading && !error && `${filteredFlights.length} Flights Found`}
+            </h3>
             <div className="sort-options">
               <span>Sort by:</span>
               <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
@@ -152,7 +160,7 @@ const FlightSearch = () => {
 
           <div className="flights-list">
             {filteredFlights.map(flight => (
-              <FlightCard key={flight.id} flight={flight} />
+              <FlightCard key={flight.code} flight={flight} />
             ))}
           </div>
         </div>

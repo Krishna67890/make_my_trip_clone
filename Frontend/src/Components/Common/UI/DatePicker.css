@@ -1,0 +1,166 @@
+/* DatePicker.css — the custom calendar popup.
+
+   Scoped under .date-picker: .date-input is also defined by
+   AdvancedSearchWidget.css, and this component must not restyle it there.
+
+   The popup is absolutely positioned and lifted above the sticky header, so
+   the top bar can no longer cover the calendar. */
+
+.date-picker {
+  position: relative;
+  min-width: 0;
+}
+
+.date-picker .date-input {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0 0.9rem;
+  background: var(--surface-alt, #f7f8fa);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm, 8px);
+  color: var(--gray-700);
+  font-size: 0.95rem;
+  cursor: pointer;
+  user-select: none;
+  transition: var(--transition-fast, all 0.2s ease);
+}
+
+.date-picker .date-input:hover {
+  border-color: var(--primary-light);
+}
+
+.date-picker .date-input > svg {
+  flex: 0 0 auto;
+  color: var(--primary);
+}
+
+.date-picker .date-input span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* z-index above the header's 1000, so the calendar wins against the top bar;
+   the max-width keeps it inside the window on a narrow screen. */
+.date-picker .date-picker-popup {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 1200;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 2rem));
+  padding: 0.9rem;
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md, 12px);
+  box-shadow: var(--shadow-lg, 0 20px 25px -5px rgba(0, 0, 0, 0.12));
+}
+
+.date-picker .calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.date-picker .calendar-header h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--gray-900);
+  white-space: nowrap;
+}
+
+.date-picker .calendar-header button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--white);
+  color: var(--gray-700);
+  cursor: pointer;
+  transition: var(--transition-fast, all 0.2s ease);
+}
+
+.date-picker .calendar-header button:hover {
+  background: var(--gray-100);
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.date-picker .calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.date-picker .calendar-day-header {
+  padding: 0.35rem 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gray-400);
+}
+
+.date-picker .calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--gray-800);
+  cursor: pointer;
+  transition: var(--transition-fast, all 0.2s ease);
+}
+
+.date-picker .calendar-day:hover:not(:disabled) {
+  background: var(--gray-100);
+  color: var(--primary);
+}
+
+.date-picker .calendar-day.selected {
+  background: var(--grad-primary, #008cff);
+  color: var(--white);
+  font-weight: 700;
+}
+
+.date-picker .calendar-day.other-month,
+.date-picker .calendar-day:disabled {
+  color: var(--gray-300);
+  cursor: default;
+}
+
+.date-picker .calendar-day:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* Anchored to the right edge on a narrow window so the popup opens inward
+   instead of off the screen. */
+@media (max-width: 640px) {
+  .date-picker .date-picker-popup {
+    left: auto;
+    right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .date-picker .date-input,
+  .date-picker .calendar-header button,
+  .date-picker .calendar-day {
+    transition: none;
+  }
+}

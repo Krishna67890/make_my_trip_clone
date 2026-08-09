@@ -1,0 +1,25 @@
+@import '../../Styles/seat-map.css';
+
+.berth-map {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.berth {
+  width: 72px;
+  height: 44px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.berth-number {
+  font-weight: 600;
+}
+
+.berth-type,
+.berth-tier {
+  font-size: 10px;
+  color: var(--text-muted);
+}

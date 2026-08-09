@@ -11,10 +11,9 @@ import { CartProvider } from './Context/CartContext';
 // Layouts
 import MainLayout from './Components/Common/Layout/MainLayout.jsx';
 
-import AuthLayout from './Components/Common/Layout/AuthLayout.jsx';
 
 // UI
-import Loader from './Components/common/UI/Loader.jsx';
+import Loader from './Components/Common/UI/Loader.jsx';
 
 // Global Styles
 import './Styles/Globals.css';
@@ -54,8 +53,12 @@ const Privacy = lazy(() => import('./Pages/Info/Privacy.jsx'));
 const TravelGuide = lazy(() => import('./Pages/TravelGuide/TravelGuide.jsx'));
 const TravelTips = lazy(() => import('./Pages/TravelTips/TravelTips.jsx'));
 
+// Auth
+const Login = lazy(() => import('./Pages/Auth/Login.jsx'));
+const Signup = lazy(() => import('./Pages/Auth/Signup.jsx'));
+
 // Advanced components
-const AdvancedSearchWidget = lazy(() => import('./Components/Common/SearchWidget/AdvancedSearchWidget.jsx'));
+const AdvancedSearchWidget = lazy(() => import('./Components/Common/Searchwidget/AdvancedSearchWidget.jsx'));
 const AdvancedBookingConfirmation = lazy(() => import('./Components/Bookings/BookingConfirmation.jsx'));
 const AdvancedPaymentOptions = lazy(() => import('./Components/Bookings/PlaymentOptions.jsx'));
 const AdvancedTicket = lazy(() => import('./Components/Bookings/Ticket.jsx'));
@@ -269,10 +272,16 @@ function App() {
                       } />
                     </Route>
 
-                    {/* Auth routes with different layout */}
-                    <Route path="/auth" element={<AuthLayout />}>
-                      {/* Auth routes would be added here */}
-                    </Route>
+                    <Route path="/auth/login" element={
+                      <Suspense fallback={<Loader />}>
+                        <Login />
+                      </Suspense>
+                    } />
+                    <Route path="/auth/signup" element={
+                      <Suspense fallback={<Loader />}>
+                        <Signup />
+                      </Suspense>
+                    } />
                 </Routes>
               </div>
             </BookingProvider>

@@ -1,7 +1,20 @@
-/* styles/utils/variables.css */
 :root {
   --primary-color: #e23744;
   --secondary-color: #008cff;
+
+  --text: #1a1a2e;
+  --text-muted: #6b7280;
+  --border: #e5e7eb;
+  --surface: #ffffff;
+  --surface-alt: #f7f8fa;
+  --success: #12805c;
+  --warning: #b45309;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.12);
+
   --breakpoint-mobile: 768px;
   --breakpoint-tablet: 1024px;
 }

@@ -1,9 +1,9 @@
 // src/pages/Destinations/PlaceDetails.jsx
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { destinationsData } from '../../Data/MockData/DestinationsData';
-import Loader from '../../Components/common/UI/Loader';
-import Modal from '../../Components/common/UI/Modal';
+import { destinationsData } from '../../Data/MockData/destinationsData';
+import Loader from '../../Components/Common/UI/Loader';
+import Modal from '../../Components/Common/UI/Modal';
 import '../../Styles/Pages/Destinations/PlaceDetails.css';
 
 const PlaceDetails = () => {

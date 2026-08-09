@@ -1,13 +1,49 @@
 // TourResults.jsx
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useSearch } from '../../Context/SearchContext';
+import { useUser } from '../../Context/UserContext.jsx';
+import { createBooking } from '../../Api/bookings.js';
+import { tours as toursApi } from '../../Api/inventory.js';
 import './TourResults.css';
 
-const TourResults = ({ searchParams }) => {
+const DEFAULT_SEARCH = {
+  destination: 'India',
+  date: 'any date',
+  guests: 1,
+};
+
+const toView = (tour) => ({
+  id: tour.code,
+  name: tour.title,
+  image: tour.image,
+  rating: tour.rating,
+  reviewCount: tour.reviewCount,
+  price: tour.price,
+  originalPrice: tour.originalPrice,
+  discount: Math.round((1 - tour.price / tour.originalPrice) * 100),
+  duration: tour.duration,
+  category: tour.category,
+  language: tour.language,
+  groupSize: tour.groupSize,
+  difficulty: tour.difficulty,
+  departureTime: tour.departureTime,
+  highlights: tour.highlights,
+  description: tour.description,
+  included: tour.included,
+  meetingPoint: tour.meetingPoint,
+});
+
+const TourResults = () => {
+  const { searchData } = useSearch();
+  const { user, isAuthenticated } = useUser();
+  const searchParams = searchData ?? DEFAULT_SEARCH;
+  const navigate = useNavigate();
   const [tours, setTours] = useState([]);
   const [filteredTours, setFilteredTours] = useState([]);
   const [sortBy, setSortBy] = useState('recommended');
   const [filters, setFilters] = useState({
-    priceRange: [0, 1000],
+    priceRange: [0, 8000],
     duration: [0, 24],
     rating: [],
     categories: [],
@@ -21,141 +57,20 @@ const TourResults = ({ searchParams }) => {
   const [expandedTour, setExpandedTour] = useState(null);
   const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
 
-  // Mock data fetch
-  useEffect(() => {
-    const mockTours = [
-      {
-        id: 1,
-        name: 'Historic City Walking Tour',
-        image: 'https://images.unsplash.com/photo-1502602898536-47ad22581b52?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 4.8,
-        reviewCount: 1247,
-        price: 49,
-        originalPrice: 65,
-        discount: 25,
-        duration: 3,
-        category: 'Walking Tour',
-        language: ['English', 'Spanish'],
-        groupSize: 'Small',
-        difficulty: 'Easy',
-        departureTime: ['9:00 AM', '2:00 PM'],
-        highlights: ['Historic landmarks', 'Local guide', 'Photo opportunities'],
-        description: 'Explore the rich history of the city with our expert guides. Visit iconic landmarks and hidden gems.',
-        included: ['Professional guide', 'Bottled water', 'Map'],
-        meetingPoint: 'Central Square',
-        coordinates: { lat: 40.7128, lng: -74.0060 }
-      },
-      {
-        id: 2,
-        name: 'Mountain Adventure Expedition',
-        image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 4.9,
-        reviewCount: 892,
-        price: 129,
-        originalPrice: 159,
-        discount: 19,
-        duration: 8,
-        category: 'Adventure',
-        language: ['English'],
-        groupSize: 'Medium',
-        difficulty: 'Challenging',
-        departureTime: ['7:00 AM'],
-        highlights: ['Breathtaking views', 'Wildlife spotting', 'Professional equipment'],
-        description: 'Experience the thrill of mountain adventure with our expert guides. Suitable for experienced hikers.',
-        included: ['Professional guide', 'Equipment', 'Lunch', 'Transportation'],
-        meetingPoint: 'Adventure Base Camp',
-        coordinates: { lat: 40.7081, lng: -74.0120 }
-      },
-      {
-        id: 3,
-        name: 'Food Tasting Experience',
-        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 4.7,
-        reviewCount: 1563,
-        price: 75,
-        originalPrice: 90,
-        discount: 17,
-        duration: 4,
-        category: 'Food Tour',
-        language: ['English', 'French', 'Italian'],
-        groupSize: 'Small',
-        difficulty: 'Easy',
-        departureTime: ['11:00 AM', '5:00 PM'],
-        highlights: ['Local cuisine', 'Market visit', 'Food samples'],
-        description: 'Taste your way through the city with our food expert. Visit local markets and specialty food shops.',
-        included: ['Food samples', 'Professional guide', 'Recipe card'],
-        meetingPoint: 'Central Market',
-        coordinates: { lat: 40.7200, lng: -74.0050 }
-      },
-      {
-        id: 4,
-        name: 'Sunset Boat Cruise',
-        image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 4.6,
-        reviewCount: 987,
-        price: 89,
-        originalPrice: 110,
-        discount: 19,
-        duration: 2.5,
-        category: 'Boat Tour',
-        language: ['English', 'German'],
-        groupSize: 'Large',
-        difficulty: 'Easy',
-        departureTime: ['6:00 PM'],
-        highlights: ['Sunset views', 'Photo opportunities', 'Refreshments'],
-        description: 'Enjoy a relaxing cruise during the golden hour. Perfect for couples and photography enthusiasts.',
-        included: ['Boat ride', 'Refreshments', 'Blankets'],
-        meetingPoint: 'Marina Dock 5',
-        coordinates: { lat: 40.7090, lng: -74.0105 }
-      },
-      {
-        id: 5,
-        name: 'Art and Culture Tour',
-        image: 'https://images.unsplash.com/photo-1518998053901-5348d3961a04?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 4.5,
-        reviewCount: 654,
-        price: 55,
-        originalPrice: 65,
-        discount: 15,
-        duration: 3.5,
-        category: 'Cultural Tour',
-        language: ['English', 'Spanish'],
-        groupSize: 'Small',
-        difficulty: 'Easy',
-        departureTime: ['10:00 AM', '1:00 PM'],
-        highlights: ['Museum access', 'Street art', 'Local artists'],
-        description: 'Discover the vibrant art scene with our knowledgeable guides. Visit galleries and street art locations.',
-        included: ['Museum tickets', 'Professional guide', 'Sketchbook'],
-        meetingPoint: 'Art District Entrance',
-        coordinates: { lat: 40.7150, lng: -74.0150 }
-      },
-      {
-        id: 6,
-        name: 'Wildlife Safari Adventure',
-        image: 'https://images.unsplash.com/photo-1527474305487-b87b222841cc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-        rating: 4.9,
-        reviewCount: 1234,
-        price: 149,
-        originalPrice: 179,
-        discount: 17,
-        duration: 6,
-        category: 'Wildlife Tour',
-        language: ['English'],
-        groupSize: 'Medium',
-        difficulty: 'Moderate',
-        departureTime: ['6:30 AM', '2:00 PM'],
-        highlights: ['Wildlife spotting', 'Professional guide', 'Photo opportunities'],
-        description: 'Experience wildlife in their natural habitat with our expert guides. Perfect for nature lovers.',
-        included: ['Transportation', 'Binoculars', 'Guide', 'Snacks'],
-        meetingPoint: 'Nature Reserve Entrance',
-        coordinates: { lat: 40.6400, lng: -74.0850 }
-      }
-    ];
+  const [error, setError] = useState(null);
 
-    setTours(mockTours);
-    setFilteredTours(mockTours);
-    setLoading(false);
-  }, [searchParams]);
+  useEffect(() => {
+    setLoading(true);
+    toursApi
+      .search({})
+      .then((items) => {
+        const views = items.map(toView);
+        setTours(views);
+        setFilteredTours(views);
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
 
   // Apply filters and sorting
   useEffect(() => {
@@ -257,9 +172,22 @@ const TourResults = ({ searchParams }) => {
     setExpandedTour(expandedTour === tourId ? null : tourId);
   };
 
-  const handleBookTour = (tour) => {
-    alert(`Booking tour: ${tour.name}`);
-    // In a real app, this would navigate to the booking page
+  const handleBookTour = async (tour) => {
+    if (!isAuthenticated) return navigate('/auth/login');
+
+    try {
+      await createBooking({
+        type: 'tour',
+        itemCode: tour.id,
+        itemSummary: `${tour.name}, ${tour.meetingPoint}`,
+        travelDate: new Date().toISOString().slice(0, 10),
+        totalAmount: tour.price,
+        passengers: [{ name: user.name }],
+      });
+      navigate('/my-trips/upcoming');
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   const renderStars = (rating) => {
@@ -291,6 +219,10 @@ const TourResults = ({ searchParams }) => {
     const minutes = Math.round((hours - wholeHours) * 60);
     return `${wholeHours}h ${minutes}m`;
   };
+
+  if (error) {
+    return <div className="error">Could not load tours: {error}</div>;
+  }
 
   if (loading) {
     return <div className="loading">Searching for tours...</div>;
@@ -352,8 +284,8 @@ const TourResults = ({ searchParams }) => {
                 className="slider"
               />
               <div className="range-values">
-                <span>${filters.priceRange[0]}</span>
-                <span>${filters.priceRange[1]}</span>
+                <span>₹{filters.priceRange[0]}</span>
+                <span>₹{filters.priceRange[1]}</span>
               </div>
             </div>
           </div>
@@ -537,9 +469,9 @@ const TourResults = ({ searchParams }) => {
                     
                     <div className="tour-pricing">
                       {tour.originalPrice > tour.price && (
-                        <div className="original-price">${tour.originalPrice}</div>
+                        <div className="original-price">₹{tour.originalPrice}</div>
                       )}
-                      <div className="final-price">${tour.price}</div>
+                      <div className="final-price">₹{tour.price}</div>
                       <div className="price-note">per person</div>
                     </div>
                     
@@ -600,7 +532,7 @@ const TourResults = ({ searchParams }) => {
               <div className="selected-meta">
                 <span>{formatDuration(selectedTour.duration)}</span> • 
                 <span>{selectedTour.groupSize} group</span> • 
-                <span>${selectedTour.price} per person</span>
+                <span>₹{selectedTour.price} per person</span>
               </div>
             </div>
             <button 

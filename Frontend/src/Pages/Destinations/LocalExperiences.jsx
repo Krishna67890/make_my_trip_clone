@@ -1,10 +1,10 @@
 // src/pages/Destinations/LocalExperiences.jsx
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { citiesData } from '../../data/mockData/citiesData';
-import { EXPERIENCES_DATA } from "../../data/mockData/experiencesData";
-import Loader from '../../Components/common/UI/Loader';
-import Modal from '../../Components/common/UI/Modal';
+import { citiesData } from '../../Data/MockData/CitiesData';
+import { EXPERIENCES_DATA } from "../../Data/MockData/experiencesData";
+import Loader from '../../Components/Common/UI/Loader';
+import Modal from '../../Components/Common/UI/Modal';
 import '../../Styles/Pages/Destinations/LocalExperiences.css';
 
 const LocalExperiences = () => {

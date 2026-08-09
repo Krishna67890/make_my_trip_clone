@@ -1,6 +1,6 @@
 // TrainFilters.jsx
 import React from 'react';
-import { trainTypes } from '../../data/constants/trainTypes';
+import { trainTypes } from '../../Data/Constants/TrainTypes';
 import './TrainFilters.css';
 
 const TrainFilters = ({ filters, onFiltersChange }) => {

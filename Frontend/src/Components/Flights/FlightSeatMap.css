@@ -1,0 +1,57 @@
+@import '../../Styles/seat-map.css';
+
+.flight-seatmap {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.seatmap-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.aircraft-layout {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 60px 60px var(--radius) var(--radius);
+  background: var(--surface-alt);
+}
+
+.cockpit,
+.rear {
+  text-align: center;
+  padding: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cabin-section {
+  margin-bottom: 20px;
+}
+
+.cabin-section h4 {
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.business-class .seat {
+  width: 46px;
+  height: 46px;
+}
+
+.emergency-exit {
+  padding: 4px 0;
+  font-size: 11px;
+  color: var(--warning);
+  text-align: center;
+}

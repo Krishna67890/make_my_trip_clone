@@ -1,0 +1,11 @@
+@import '../../Styles/search-layout.css';
+
+.hotel-search {
+  background: var(--surface-alt);
+  min-height: 100vh;
+}
+
+.form-group.guests {
+  white-space: nowrap;
+  cursor: pointer;
+}
